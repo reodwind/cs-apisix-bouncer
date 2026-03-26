@@ -1,0 +1,20 @@
+apiVersion: apisix.apache.org/v1alpha1
+kind: GatewayProxy
+metadata:
+  name: apisix-config
+  namespace: apisix
+spec:
+  provider:
+    controlPlane:
+      auth:
+        adminKey:
+          value: key
+        type: AdminKey
+      service:
+        name: apisix-admin
+        port: 9180
+    type: ControlPlane
+  pluginMetadata:
+    crowdsec:
+      lapi_url: http://crowdsec-service.waf.svc.cluster.local:8080
+      api_key: key

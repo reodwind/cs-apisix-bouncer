@@ -1,0 +1,23 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixGlobalRule
+metadata:
+  name: global-crowdsec
+spec:
+  ingressClassName: apisix
+  plugins:
+    - name: crowdsec
+      enable: true
+      config:
+        mode: stream
+        appsec:
+          enabled: true
+          req_body_inspection: true
+        real_ip:
+          enabled: true
+        rejection:
+          action: "internal_redirect"
+          redirect_uri: "@waf_block"
+          message: "You have been blocked by CrowdSec WAF. Please contact support."
+        allowlist:
+          domains:
+            - domains.com

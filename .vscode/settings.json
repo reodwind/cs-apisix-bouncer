@@ -1,0 +1,18 @@
+{
+    "Lua.workspace.library": [
+        "/root/dev/lua_workspace/lua-resty-core/lib",
+        "${3rd}/OpenResty/library",
+        "/root/dev/lua_workspace/apisix/apisix"
+    ],
+    "Lua.diagnostics.globals": [
+        "ngx",
+        "ndk",
+        "jit"
+    ],
+    "Lua.workspace.checkThirdParty": false,
+    "Lua.format.enable": true,
+    "Lua.format.defaultConfig": {
+        "indent_style": "space",
+        "indent_size": "4"
+    }
+}

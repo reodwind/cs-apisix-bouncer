@@ -1,0 +1,43 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: route-echo-test
+  namespace: default
+spec:
+  ingressClassName: apisix
+  http:
+    - name: echo-test
+      match:
+        hosts:
+          - echo.dome.com
+        paths:
+          - /*
+      backends:
+        - serviceName: echo-server
+          servicePort: 80
+      plugins:
+        - name: crowdsec
+          enable: true
+          config:
+            mode: stream
+            appsec:
+              enabled: true
+            real_ip:
+              enabled: true
+              headers:
+                - x-forwarded-for
+            allowlist:
+              ips:
+                - "127.0.0.1"
+                - "192.168.1.0/24"
+              paths:
+                - "/api/v1/healthcheck"
+            blocklist:
+              domains:
+                - "malicious-scan.local"
+            rejection:
+              status: 404
+              action: "internal_redirect"
+              redirect_uri: "@waf_block"
+              message: "You have been blocked by CrowdSec WAF. Please contact support."
+---
