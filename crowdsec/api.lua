@@ -215,7 +215,9 @@ function _M.fetch_api_appsec(ctx, conf, api_key, client_ip)
     headers[APPSEC_VERB_HEADER] = method
     headers[APPSEC_HOST_HEADER] = core.request.header(ctx, "Host") or ""
     headers[APPSEC_USER_AGENT_HEADER] = core.request.header(ctx, "User-Agent") or ""
-    headers[APPSEC_HTTP_VERSION] = core.request.get_http_version()
+
+    local http_ver = ngx.req.http_version() or 1.1
+    headers[APPSEC_HTTP_VERSION] = tostring(math.floor(http_ver * 10))
 
     if api_key then
         headers[APPSEC_API_KEY_HEADER] = api_key
@@ -223,7 +225,7 @@ function _M.fetch_api_appsec(ctx, conf, api_key, client_ip)
 
     local req_body = nil
     if conf.req_body_inspection and (method == "POST" or method == "PUT" or method == "PATCH") then
-        local max_size = 128 * 1024
+        local max_size = conf.max_body_size * 1024
         req_body = core.request.get_body(max_size, ctx)
         if not req_body then
             req_body = ""
@@ -242,7 +244,7 @@ function _M.fetch_api_appsec(ctx, conf, api_key, client_ip)
     if res.status == 200 then
         return false, res.status
     end
-    
+
     core.log.warn("[CrowdSec] AppSec response status: ", res and res.status or "N/A", ", err: ", err or "none",
         ", body: ", res and res.body)
 
