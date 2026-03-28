@@ -30,7 +30,9 @@ _M.route = {
                 enabled = { type = "boolean", default = false },
                 appsec_url = { type = "string", pattern = "^http[s]?://", default = "http://crowdsec-appsec-service.waf.svc.cluster.local:7422", description = "CrowdSec APPSEC Url" },
                 fallback_open = { type = "boolean", default = true },
-                req_body_inspection = { type = "boolean", default = false }
+                req_body_inspection = { type = "boolean", default = false },
+                max_body_size = { type = "integer", default = 128, minimum = 1 }
+
             },
         },
         rejection = {
