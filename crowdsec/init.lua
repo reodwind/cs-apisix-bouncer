@@ -2,7 +2,6 @@ local core          = require("apisix.core")
 local plugin        = require("apisix.plugin")
 local lrucache      = require("resty.lrucache")
 local ipmatcher     = require("resty.ipmatcher")
-local radixtree     = require("resty.radixtree")
 
 local api           = require("apisix.plugins.crowdsec.api")
 
@@ -217,14 +216,10 @@ function _M.match_policy(conf_list, ctx, client_ip)
     ---Path
     if is_http and conf_list.paths and #conf_list.paths > 0 then
         local rx_tree = lru_cache(conf_list.paths, nil, function(paths_list)
-            local routes = {}
+            local radixtree = require("resty.radixtree")
+            local routes    = {}
             for _, path in ipairs(paths_list) do
-                local match_path = path
-                if not core.string.has_suffix(match_path, "*") then
-                    match_path = match_path .. "*"
-                end
-
-                table.insert(routes, { paths = match_path, handler = true })
+                table.insert(routes, { paths = path, handler = true })
             end
             return radixtree.new(routes)
         end, conf_list.paths)
